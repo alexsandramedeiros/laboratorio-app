@@ -11,7 +11,7 @@
 </head>
 <body>
 <main>
-<header><div><div class="eyebrow">Laboratório de ferramentas digitais</div><h1>Oficina de Preços</h1><p>Calcule o preço de venda de uma peça artesanal.</p></div><small class="version">Versão 1.0</small></header>
+<header><div><div class="eyebrow">Laboratório de ferramentas digitais</div><h1>Oficina de Preços</h1><p>Calcule o preço de venda de uma peça artesanal.</p></div><small class="version">Versão 1.1</small></header>
 <div class="layout">
 <section class="panel" aria-labelledby="cost-title"><h2 id="cost-title">Dados de uma peça</h2>
 <form id="calc">
@@ -32,7 +32,7 @@
 </section>
 <aside aria-live="polite">
 <div class="result"><small>Preço de venda sugerido</small><div class="price" id="price">—</div><p id="marginText">Considerando custos, taxas e lucro.</p></div>
-<div class="summary"><h2>Composição do preço</h2><div class="line"><span>Mão de obra</span><strong id="labor">—</strong></div><div class="line"><span>Custo total</span><strong id="cost">—</strong></div><div class="line"><span>Taxas</span><strong id="fees">—</strong></div><div class="line"><span>Lucro estimado</span><strong id="profit">—</strong></div><div class="bar" aria-hidden="true"><span id="costBar" class="bar-cost"></span><span id="feeBar" class="bar-fee"></span><span id="profitBar" class="bar-profit"></span></div><div class="key"><span style="--color:#919e93">Custos</span><span style="--color:#ceac68">Taxas</span><span style="--color:#4f9c75">Lucro</span></div><p class="note">Preço = custo total ÷ (1 − taxa − margem). A margem é calculada sobre a receita, não sobre o custo.</p></div>
+<div class="summary"><h2>Composição do preço</h2><div class="line"><span>Materiais e demais custos</span><strong id="supplies">—</strong></div><div class="line"><span>Mão de obra</span><strong id="labor">—</strong></div><div class="line"><span>Custo total</span><strong id="cost">—</strong></div><div class="line"><span>Taxas</span><strong id="fees">—</strong></div><div class="line"><span>Lucro estimado</span><strong id="profit">—</strong></div><div class="bar" aria-hidden="true"><span id="costBar" class="bar-cost"></span><span id="feeBar" class="bar-fee"></span><span id="profitBar" class="bar-profit"></span></div><div class="key"><span style="--color:#919e93">Custos</span><span style="--color:#ceac68">Taxas</span><span style="--color:#4f9c75">Lucro</span></div><p class="note">Preço = custo total ÷ (1 − taxa − margem). A margem é calculada sobre a receita, não sobre o custo.</p></div>
 </aside>
 </div>
 <footer>Experimento não comercial • Os dados permanecem no navegador e não são enviados pela ferramenta.</footer>
@@ -44,9 +44,9 @@ const ids=["materials","packing","hours","rate","other","fee","margin"];
 const brl=new Intl.NumberFormat("pt-BR",{style:"currency",currency:"BRL"});
 const pct=new Intl.NumberFormat("pt-BR",{maximumFractionDigits:2});
 function values(){return Object.fromEntries(ids.map(id=>[id,$(id).valueAsNumber]));}
-function compute(v){if(ids.some(id=>!Number.isFinite(v[id])||v[id]<0))throw new Error("Preencha todos os campos com valores não negativos.");const ratio=1-(v.fee+v.margin)/100;if(ratio<=0)throw new Error("A soma das taxas e da margem precisa ser menor que 100%.");const labor=v.hours*v.rate,cost=v.materials+v.packing+labor+v.other;if(cost<=0)throw new Error("Informe pelo menos um custo de produção maior que zero.");const price=Math.ceil((cost/ratio)*100-1e-9)/100;const fees=price*v.fee/100,profit=price-cost-fees;if(![labor,cost,price,fees,profit].every(Number.isFinite))throw new Error("Os valores informados são muito grandes.");return {labor,cost,price,fees,profit};}
-function clearResult(){for(const id of ["price","labor","cost","fees","profit"])$(id).textContent="—";$("marginText").textContent="Considerando custos, taxas e lucro.";for(const id of ["costBar","feeBar","profitBar"])$(id).style.width="0%";}
-function render(){try{const v=values(),r=compute(v);$("error").textContent="";for(const k of ["labor","cost","price","fees","profit"])$(k).textContent=brl.format(r[k]);$("marginText").textContent="Margem efetiva: "+pct.format(r.profit/r.price*100)+"% da venda.";$("costBar").style.width=(r.cost/r.price*100)+"%";$("feeBar").style.width=(r.fees/r.price*100)+"%";$("profitBar").style.width=Math.max(0,r.profit/r.price*100)+"%";}catch(e){clearResult();$("error").textContent=e.message;}}
+function compute(v){if(ids.some(id=>!Number.isFinite(v[id])||v[id]<0))throw new Error("Preencha todos os campos com valores não negativos.");const ratio=1-(v.fee+v.margin)/100;if(ratio<=0)throw new Error("A soma das taxas e da margem precisa ser menor que 100%.");const labor=v.hours*v.rate,cost=v.materials+v.packing+labor+v.other;if(cost<=0)throw new Error("Informe pelo menos um custo de produção maior que zero.");const price=Math.ceil((cost/ratio)*100-1e-9)/100;const fees=price*v.fee/100,profit=price-cost-fees;if(![labor,cost,price,fees,profit].every(Number.isFinite))throw new Error("Os valores informados são muito grandes.");return {supplies:v.materials+v.packing+v.other,labor,cost,price,fees,profit};}
+function clearResult(){for(const id of ["price","supplies","labor","cost","fees","profit"])$(id).textContent="—";$("marginText").textContent="Considerando custos, taxas e lucro.";for(const id of ["costBar","feeBar","profitBar"])$(id).style.width="0%";}
+function render(){try{const v=values(),r=compute(v);$("error").textContent="";for(const k of ["supplies","labor","cost","price","fees","profit"])$(k).textContent=brl.format(r[k]);$("marginText").textContent="Margem efetiva: "+pct.format(r.profit/r.price*100)+"% da venda.";$("costBar").style.width=(r.cost/r.price*100)+"%";$("feeBar").style.width=(r.fees/r.price*100)+"%";$("profitBar").style.width=Math.max(0,r.profit/r.price*100)+"%";}catch(e){clearResult();$("error").textContent=e.message;}}
 $("calc").addEventListener("submit",e=>{e.preventDefault();render();});
 $("calc").addEventListener("input",()=>render());
 $("example").addEventListener("click",()=>{const v=[12,3,1.5,20,5,10,25];ids.forEach((id,i)=>$(id).value=v[i]);render();});
